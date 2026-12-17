@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(linux-paint
-    VERSION 1.2.0
+    VERSION 1.2.1
     DESCRIPTION "MS Paint clone for Linux"
     LANGUAGES CXX)
 
@@ -128,11 +128,11 @@ install(FILES logo.svg
 set(CPACK_GENERATOR "DEB")
 set(CPACK_PACKAGE_NAME "linux-paint")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_VENDOR "InoMotion")
+set(CPACK_PACKAGE_VENDOR "Deontar")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "LinuxPaint - raster image editor")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://inomotion.pages.dev")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Deontar/LinuxPaint")
 
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Konstantin Gorbunov <inomotion.pages.dev>")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Deontar <Deontar@users.noreply.github.com>")
 set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${CPACK_PACKAGE_HOMEPAGE_URL}")
@@ -160,7 +160,7 @@ set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins, hicolor-icon-theme")
 # работает и рисует запасной значок. В разных дистрибутивах он называется
 # по-разному, и жёсткая зависимость на несуществующее имя сорвала бы всю
 # установку — поэтому он в рекомендуемых.
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-svg-plugins")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-svg-plugins, qt6-translations-l10n")
 
 # Сценарии обновляют кэши меню, значков и типов файлов после установки.
 # Берём не исходные файлы, а их копии с unix-переносами строк.
