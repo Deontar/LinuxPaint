@@ -64,6 +64,14 @@ qt_add_resources(linux-paint translations PREFIX "/" FILES ${PAINT_TRANSLATIONS}
 option(BUILD_TESTING "Build LinuxPaint tests" OFF)
 if(BUILD_TESTING)
     enable_testing()
+    add_executable(shape-test tests/shape.cpp src/Canvas.cpp src/Document.cpp
+        src/tools/Tool.cpp src/tools/PaintTools.cpp src/tools/SelectTool.cpp
+        src/tools/ShapeTool.cpp src/tools/TextTool.cpp)
+    target_include_directories(shape-test PRIVATE src)
+    target_link_libraries(shape-test PRIVATE Qt6::Widgets)
+    add_test(NAME shape-edges COMMAND shape-test)
+    set_tests_properties(shape-edges PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     add_executable(language-test tests/language.cpp ${PAINT_SOURCES} ${PAINT_HEADERS})
     qt_add_resources(language-test test_translations PREFIX "/" FILES ${PAINT_TRANSLATIONS})
     target_include_directories(language-test PRIVATE src)

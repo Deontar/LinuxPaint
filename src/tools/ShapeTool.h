@@ -45,7 +45,9 @@ private:
         PolygonBuilding  // набираем вершины многоугольника
     };
 
-    QPainterPath currentPath() const;
+    bool antialias() const;
+    QPainterPath shapePath(bool final) const;
+    QPainterPath currentPath(bool final = false) const;
     QRectF boundingRect() const;
     void applyConstraint(QPointF &end, const QPointF &start, Qt::KeyboardModifiers mods) const;
 

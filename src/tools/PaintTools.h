@@ -2,9 +2,7 @@
 
 #include "tools/Tool.h"
 
-// Карандаш. Толщиной в один пиксель всегда идёт чётким пером — сглаживать
-// там нечего, а размытая точка вместо пикселя только мешает. Толще — идёт
-// со сглаженным краем, как кисти, если сглаживание включено в настройках.
+// The pencil always draws hard pixels. Brushes can use antialiasing.
 class PencilTool : public Tool
 {
 public:
@@ -19,12 +17,14 @@ protected:
     virtual StrokeStyle style() const { return StrokeStyle::Solid; }
     // Слушается ли инструмент настройки сглаживания. Чёткость линии
     // в один пиксель обеспечивает сам движок мазка, не этот флаг.
-    virtual bool smooth() const { return true; }
+    virtual bool smooth() const { return false; }
     virtual int strokeWidth() const;
 
     // Сообщает документу о задетой области, пропуская пустые.
     void touchStroke(const QRect &dirty);
 
+    enum class Axis { Free, Horizontal, Vertical };
+    Axis m_axis = Axis::Free;
     QPointF m_last;
     // Накопитель мазка: он и решает, как отпечатки складываются между
     // собой, поэтому живёт от нажатия до отпускания кнопки.
@@ -43,6 +43,7 @@ public:
     void tick() override;
 
 protected:
+    bool smooth() const override { return true; }
     StrokeStyle style() const override;
     int strokeWidth() const override;
 

@@ -508,7 +508,7 @@ void strokePath(QImage &target, const QPainterPath &path, const QColor &color,
         QPen pen(color);
         pen.setWidth(qMax(1, width));
         pen.setCapStyle(Qt::RoundCap);
-        pen.setJoinStyle(Qt::RoundJoin);
+        pen.setJoinStyle(Qt::SvgMiterJoin);
         p.setPen(pen);
         p.setBrush(Qt::NoBrush);
         p.drawPath(path);

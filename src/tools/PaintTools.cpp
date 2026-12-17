@@ -20,6 +20,7 @@ void PencilTool::press(const QPointF &pos, Qt::MouseButton button, Qt::KeyboardM
 
     Tool::press(pos, button, mods);
     m_phase = 0;
+    m_axis = Axis::Free;
     m_last = pos;
 
     doc()->beginEdit();
@@ -51,12 +52,16 @@ void PencilTool::move(const QPointF &pos, Qt::KeyboardModifiers mods)
     QPointF target = pos;
     if (mods & Qt::ShiftModifier) {
         // Shift удерживает штрих строго по горизонтали или вертикали.
-        const double dx = qAbs(pos.x() - m_last.x());
-        const double dy = qAbs(pos.y() - m_last.y());
-        if (dx > dy)
+        if (m_axis == Axis::Free && pos != m_last) {
+            const QPointF delta = pos - m_last;
+            m_axis = qAbs(delta.x()) >= qAbs(delta.y()) ? Axis::Horizontal : Axis::Vertical;
+        }
+        if (m_axis == Axis::Horizontal)
             target.setY(m_last.y());
-        else
+        else if (m_axis == Axis::Vertical)
             target.setX(m_last.x());
+    } else {
+        m_axis = Axis::Free;
     }
 
     touchStroke(m_stroke.addSegment(image(), m_last, target));

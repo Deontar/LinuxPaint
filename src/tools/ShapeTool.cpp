@@ -198,7 +198,58 @@ QPainterPath ShapeTool::pathForShape(ShapeType type, const QRectF &rect)
 
 // --- построение текущего контура ----------------------------------------
 
-QPainterPath ShapeTool::currentPath() const
+bool ShapeTool::antialias() const
+{
+    return settings().antialias && (settings().shape != ShapeType::Rectangle
+        || (settings().hasOutline && settings().outline != StrokeStyle::Solid));
+}
+
+QPainterPath ShapeTool::currentPath(bool final) const
+{
+    QPainterPath path = shapePath(final);
+    if (settings().hasOutline && settings().outline != StrokeStyle::Solid)
+        return path;
+
+    // Center odd-width strokes on pixels and even-width strokes on boundaries.
+    // Only align straight edges. Preserve curves and unconstrained diagonals.
+    const bool odd = settings().hasOutline && (settings().size % 2);
+    auto snap = [odd](qreal value) {
+        return odd ? qFloor(value) + 0.5 : qreal(qRound(value));
+    };
+    const QPainterPath original = path;
+    int first = 0;
+    int last = -1;
+    for (int i = 1; i < original.elementCount(); ++i) {
+        const auto a = original.elementAt(i - 1);
+        const auto b = original.elementAt(i);
+        if (a.isMoveTo()) {
+            first = i - 1;
+            last = i;
+            while (last + 1 < original.elementCount() && !original.elementAt(last + 1).isMoveTo())
+                ++last;
+            if (QPointF(a) != QPointF(original.elementAt(last)))
+                last = -1;
+        }
+        if (!b.isLineTo())
+            continue;
+        const bool horizontal = qAbs(a.y - b.y) < 1e-6;
+        const bool vertical = qAbs(a.x - b.x) < 1e-6;
+        if (!horizontal && !vertical)
+            continue;
+        for (int index : {i - 1, i}) {
+            const auto point = path.elementAt(index);
+            const qreal x = vertical ? snap(a.x) : point.x;
+            const qreal y = horizontal ? snap(a.y) : point.y;
+            path.setElementPositionAt(index, x, y);
+            // Closed paths repeat their first vertex at the end.
+            if (last >= 0 && (index == first || index == last))
+                path.setElementPositionAt(index == first ? last : first, x, y);
+        }
+    }
+    return path;
+}
+
+QPainterPath ShapeTool::shapePath(bool final) const
 {
     const ShapeType type = settings().shape;
     QPainterPath path;
@@ -224,7 +275,7 @@ QPainterPath ShapeTool::currentPath() const
         path.moveTo(m_polygon.first());
         for (int i = 1; i < m_polygon.size(); ++i)
             path.lineTo(m_polygon[i]);
-        if (m_state == State::PolygonBuilding)
+        if (!final && m_state == State::PolygonBuilding)
             path.lineTo(m_polygonPreview);
         else
             path.closeSubpath();
@@ -530,7 +581,7 @@ void ShapeTool::paintOverlay(QPainter &painter)
         return;
 
     painter.save();
-    painter.setRenderHint(QPainter::Antialiasing, settings().antialias);
+    painter.setRenderHint(QPainter::Antialiasing, antialias());
 
     const bool closed = settings().shape != ShapeType::Line
                         && settings().shape != ShapeType::Curve;
@@ -545,7 +596,7 @@ void ShapeTool::paintOverlay(QPainter &painter)
         QPen pen(m_outlineColor);
         pen.setWidthF(qMax(1, settings().size));
         pen.setCapStyle(Qt::RoundCap);
-        pen.setJoinStyle(Qt::RoundJoin);
+        pen.setJoinStyle(Qt::SvgMiterJoin);
         painter.setPen(pen);
         painter.setBrush(Qt::NoBrush);
         painter.drawPath(path);
@@ -585,7 +636,7 @@ void ShapeTool::commit()
     if (m_state == State::Idle)
         return;
 
-    const QPainterPath path = currentPath();
+    const QPainterPath path = currentPath(true);
     const ShapeType type = settings().shape;
     const bool closed = type != ShapeType::Line && type != ShapeType::Curve;
 
@@ -602,19 +653,16 @@ void ShapeTool::commit()
 
     if (closed && settings().fill != FillMode::None) {
         QPainter p(&image());
-        p.setRenderHint(QPainter::Antialiasing, settings().antialias);
+        p.setRenderHint(QPainter::Antialiasing, antialias());
         p.setPen(Qt::NoPen);
         p.setBrush(paintutil::styledBrush(m_fillColor, settings().fill));
         p.drawPath(path);
     }
 
     if (settings().hasOutline) {
-        QPainterPath outline = path;
-        if (type == ShapeType::Polygon)
-            outline.closeSubpath();
-        paintutil::strokePath(image(), outline, m_outlineColor,
+        paintutil::strokePath(image(), path, m_outlineColor,
                               qMax(1, settings().size), settings().outline,
-                              settings().antialias);
+                              antialias());
     }
 
     const int pad = qMax(4, settings().size * 2);
