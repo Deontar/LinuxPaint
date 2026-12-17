@@ -590,9 +590,9 @@ QColor backdropTint()
 QString modeName(Mode mode)
 {
     switch (mode) {
-    case Mode::System: return QStringLiteral("Как в системе");
-    case Mode::Light:  return QStringLiteral("Светлая");
-    case Mode::Dark:   return QStringLiteral("Тёмная");
+    case Mode::System: return QObject::tr("Как в системе");
+    case Mode::Light:  return QObject::tr("Светлая");
+    case Mode::Dark:   return QObject::tr("Тёмная");
     }
     return QString();
 }

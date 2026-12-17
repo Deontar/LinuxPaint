@@ -1,4 +1,5 @@
 #include "Icons.h"
+#include "Language.h"
 #include "MainWindow.h"
 
 #include <QApplication>
@@ -16,13 +17,14 @@ int main(int argc, char *argv[])
     // а не из отдельного окна.
     app.setWindowIcon(Icons::application());
 
+    Language::install();
     QCommandLineParser parser;
     parser.setApplicationDescription(
-        QStringLiteral("Растровый редактор в духе Microsoft Paint"));
+        QObject::tr("Растровый редактор в духе Microsoft Paint"));
     parser.addHelpOption();
     parser.addVersionOption();
-    parser.addPositionalArgument(QStringLiteral("файл"),
-                                 QStringLiteral("Изображение, которое нужно открыть"));
+    parser.addPositionalArgument(QObject::tr("файл"),
+                                 QObject::tr("Изображение, которое нужно открыть"));
     parser.process(app);
 
     MainWindow window;

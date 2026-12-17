@@ -17,7 +17,7 @@ endif()
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets PrintSupport)
 
 set(PAINT_SOURCES
-    src/main.cpp
+    src/Language.cpp
     src/Document.cpp
     src/Canvas.cpp
     src/MainWindow.cpp
@@ -38,6 +38,7 @@ set(PAINT_SOURCES
 set(PAINT_HEADERS
     src/Document.h
     src/Canvas.h
+    src/Language.h
     src/MainWindow.h
     src/Ribbon.h
     src/ColorArea.h
@@ -56,7 +57,23 @@ set(PAINT_HEADERS
     src/tools/TextTool.h
 )
 
-add_executable(linux-paint ${PAINT_SOURCES} ${PAINT_HEADERS})
+set(PAINT_TRANSLATIONS translations/paint_en.qm translations/paint_es.qm)
+add_executable(linux-paint src/main.cpp ${PAINT_SOURCES} ${PAINT_HEADERS})
+qt_add_resources(linux-paint translations PREFIX "/" FILES ${PAINT_TRANSLATIONS})
+
+option(BUILD_TESTING "Build LinuxPaint tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    add_executable(language-test tests/language.cpp ${PAINT_SOURCES} ${PAINT_HEADERS})
+    qt_add_resources(language-test test_translations PREFIX "/" FILES ${PAINT_TRANSLATIONS})
+    target_include_directories(language-test PRIVATE src)
+    target_link_libraries(language-test PRIVATE Qt6::Widgets Qt6::PrintSupport)
+    foreach(lang en es)
+        add_test(NAME language-${lang} COMMAND language-test ${lang})
+        set_tests_properties(language-${lang} PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 15)
+    endforeach()
+endif()
 
 target_include_directories(linux-paint PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -1,3 +1,4 @@
+#include "Language.h"
 #include "MainWindow.h"
 #include "Canvas.h"
 #include "ColorArea.h"
@@ -625,6 +626,7 @@ void MainWindow::createTopBar()
         themeMenu->addAction(action);
         connect(action, &QAction::triggered, this, &MainWindow::applyTheme);
     }
+    Language::addMenu(settingsMenu);
     settingsMenu->addSeparator();
     settingsMenu->addAction(m_aboutAction);
     settingsMenu->addAction(m_aboutQtAction);

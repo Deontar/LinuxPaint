@@ -1,3 +1,26 @@
+# LinuxPaint · English / Español
+
+**Español** — En el menú del engranaje, elige **Configuración → Idioma → Español**
+y vuelve a abrir LinuxPaint. La primera vez se usa el idioma del sistema si es
+español, inglés o ruso. Para los demás idiomas se usa inglés.
+
+**English** — Open the gear menu, choose **Settings → Language → English**
+and reopen LinuxPaint. On first launch the app uses the system language if it
+is English, Spanish or Russian, and defaults to English otherwise.
+
+The Qt catalogs are embedded in the executable. After editing a translation,
+run Qt 6 `lrelease translations/paint_en.ts translations/paint_es.ts` and rebuild.
+Install your distribution’s Qt 6 translations for standard dialogs.
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build -j4
+ctest --test-dir build --output-on-failure
+./build/linux-paint
+```
+
+## [Original project](https://github.com/aselens/LinuxPaint)
+
 # Paint для Linux
 
 Аналог Microsoft Paint (вид современной версии из Windows 11) на C++ и Qt 6.
